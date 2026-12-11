@@ -32,7 +32,7 @@ module RocketGate
     ######################################################################
     #
     VERSION_INDICATOR = "version"
-    VERSION_NUMBER = "R3.5"
+    VERSION_NUMBER = "R3.6"
 
     AFFILIATE = "affiliate"
     AMOUNT = "amount"
