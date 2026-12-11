@@ -226,7 +226,8 @@ module RocketGate
         urlProtocol = urlProtocol.upcase # Change to caps
         if urlProtocol == "HTTPS" # Need HTTPS?
           http.use_ssl = true # Required SSL
-          http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+          http.verify_mode = OpenSSL::SSL::VERIFY_PEER
+          http.verify_hostname = true if http.respond_to?(:verify_hostname=)
         end
 
         #
@@ -267,14 +268,7 @@ module RocketGate
       #	Parse the response XML and return the response code.
       #
       response.SetFromXML(body) # Set from response body
-      responseCode = response.Get(GatewayResponse::RESPONSE_CODE)
-      if responseCode == nil # Don't have one?
-        responseCode = "3" # System error
-        response.Set(GatewayResponse::EXCEPTION, body)
-        response.Set(GatewayResponse::RESPONSE_CODE, "3")
-        response.Set(GatewayResponse::REASON_CODE, "400")
-      end
-      responseCode # Give back results
+      response.Get(GatewayResponse::RESPONSE_CODE)
     end
 
     ######################################################################

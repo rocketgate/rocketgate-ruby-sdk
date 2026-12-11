@@ -143,33 +143,20 @@ module RocketGate
       #
       #	Parse the elements from the XML document.
       #
-      begin
-        xml = REXML::Document.new(xmlDocument)
-        if root = REXML::XPath.first(xml, "/gatewayResponse")
-          root.elements.to_a.each do |node|
-            if (node.text != nil)
-              Set(node.name, node.text.strip)
-            end
-          end
-        else
+      return invalid_xml if xmlDocument.nil? || xmlDocument.empty?
 
-          #
-          #	If there was a parsing error, set the error
-          #	codes and quit.
-          #
-          Set(EXCEPTION, xmlDocument) # Return the XML
-          Set(RESPONSE_CODE, "3") # Set system error
-          Set(REASON_CODE, "400") # Invalid XML
-        end
+      xml = REXML::Document.new(xmlDocument)
+      return invalid_xml if xml.doctype
 
-        #
-        #	Catch parsing errors.
-        #
-      rescue => ex
-        Set(EXCEPTION, ex.message) # Return error message
-        Set(RESPONSE_CODE, "3") # Set system error
-        Set(REASON_CODE, "307") # Bugcheck
+      root = REXML::XPath.first(xml, "/gatewayResponse")
+      return invalid_xml unless root
+
+      root.elements.each do |node|
+        value = node.text
+        Set(node.name, value.strip) if value
       end
+    rescue REXML::ParseException, EncodingError, ArgumentError
+      invalid_xml
     end
 
     ######################################################################
@@ -180,6 +167,15 @@ module RocketGate
     #
     def Get(key)
       @parameterList[key].to_s # Return desired element
+    end
+
+    private
+
+    def invalid_xml
+      self.Reset
+      Set(EXCEPTION, "Invalid XML response")
+      Set(RESPONSE_CODE, "4") # Request error
+      Set(REASON_CODE, "400") # Invalid XML
     end
   end
 end
