@@ -155,8 +155,8 @@ module RocketGate
         value = node.text
         Set(node.name, value.strip) if value
       end
-    rescue REXML::ParseException, EncodingError, ArgumentError
-      invalid_xml
+    rescue => ex
+      invalid_xml(ex.message)
     end
 
     ######################################################################
@@ -171,9 +171,9 @@ module RocketGate
 
     private
 
-    def invalid_xml
+    def invalid_xml(message = "Invalid XML response")
       self.Reset
-      Set(EXCEPTION, "Invalid XML response")
+      Set(EXCEPTION, message)
       Set(RESPONSE_CODE, "4") # Request error
       Set(REASON_CODE, "400") # Invalid XML
     end
